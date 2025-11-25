@@ -1,6 +1,6 @@
 # TLDR
 
-Run the interactive setup and find the results in ${PWD}/reports.
+Run the interactive setup and find the results in `${PWD}/reports`.
 
 ```
 make loadtest
