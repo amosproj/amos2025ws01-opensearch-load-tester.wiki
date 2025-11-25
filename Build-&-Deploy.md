@@ -20,7 +20,11 @@ The following tools must be installed
 
 # Deployment
 
-Ensure all required tools are installed. To deploy the full stack start the interactive setup `make loadtest`
+The deployment process brings up all components of the load-testing environment, builds the required images, and starts the full OpenSearch stack. The steps below describe how to initiate and control this process.
+
+### Interactive setup
+
+First ensure that all required tools are installed. To deploy the full stack start the interactive setup `make loadtest`
 
 The setup prompts for  
 - how many load generators should be started  
