@@ -114,6 +114,8 @@ The metrics reporter is the only container with a host-mounted volume. It writes
 
 For common tasks such as building images stopping containers or cleaning up the environment use
 
+```
 make build  
 make stop  
-make clean  
+make clean
+´´´
