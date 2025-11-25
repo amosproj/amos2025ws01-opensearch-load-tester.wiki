@@ -105,7 +105,7 @@ The project contains three Spring Boot applications located in
 Each module has its own Dockerfile. All applications use a version pinned multi stage Docker build.  
 The build stage uses `maven:3.9-eclipse-temurin-25` as base image and the runtime stage uses a minimal image based on `eclipse-temurin:25-jre-alpine`
 
-The application is placed in the /app directory and executed using the non-root user `user` to reduce privilege escalation risks.
+The application is placed in the `/app` directory and executed using the non-root user `user` to reduce privilege escalation risks.
 
 ## Container orchestration
 
