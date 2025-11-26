@@ -10,31 +10,29 @@ All three components, along with the OpenSearch test target, are orchestrated an
 
 ## Test Data Generator
 
-The Test Data Generator implements a `CommandLineRunner` that executes the following steps at application startup:
+The Test Data Generator consists of the following core code components:
+
+### TestDataInitializer
+
+Implements a `CommandLineRunner` that executes the following steps at application startup:
 1. Create the target index in OpenSearch.
 2. Generate a provided number of test documents.
 3. Bulk-index all generated documents into the target OpenSearch in a single request.
 4. Refresh the index to ensure that the documents are immediately visible.
 
-After the test data initialization completes successfully, the Test Data Generator terminates automatically.
+### DataGenerator
 
-### Configuration Options
+Creates test documents with randomized values for the target OpenSearch instance.
 
-The behavior of the Test Data Generator can be customized through environment variables in the `docker-compose.yaml`.\
-Users can configure the following parameters:
+- `DynamicDataGenerator`: Generates randomized documents without persisting them locally.
+- `PersistentDataGenerator`: Generates and stores randomized documents (default output: /data/testdata.json).\
+On subsequent executions, the generator reuses the existing file unless it is manually removed.
 
-#### DATA_GENERATION_MODE
-To do ...
-- `dynamic`: To do ...
-- `persistent `: To do ...
+### FileStorageService
+Saves and loads test documents provided by the `PersistentDataGenerator`.
 
-#### DATA_GENERATION_DOCUMENT_TYPE
-To do ...
-- `ano`: To do ...
-- `duo`: To do ...
-
-#### DATA_GENERATION_COUNT
-To do ...
+### OpenSearchDataService
+Provides operations for creating OpenSearch indices and performing bulk indexing of documents.
 
 ## Load Generator
 To do ...
