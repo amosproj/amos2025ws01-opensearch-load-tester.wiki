@@ -11,7 +11,7 @@
 
 - [[Developer Setup]]
   - [[Code Style]]
-  - [[Developer Setup#git-hooks|Git Hooks]]
+  - [[Git Hooks]]
 
 **Other Content**
 
