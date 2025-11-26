@@ -16,7 +16,7 @@ All three components, along with the OpenSearch test target, are orchestrated an
 
 The Test Data Generator consists of the following core code components:
 
-### TestDataInitializer
+#### TestDataInitializer
 
 Implements a `CommandLineRunner` that executes the following steps at application startup:
 1. Create the target index in OpenSearch.
@@ -24,7 +24,7 @@ Implements a `CommandLineRunner` that executes the following steps at applicatio
 3. Bulk-index all generated documents into the target OpenSearch in a single request.
 4. Refresh the index to ensure that the documents are immediately visible.
 
-### DataGenerator
+#### DataGenerator
 
 Creates test documents with randomized values for the target OpenSearch instance.
 
@@ -32,29 +32,29 @@ Creates test documents with randomized values for the target OpenSearch instance
 - `PersistentDataGenerator`: Generates and stores randomized documents locally (default output: /data/testdata.json).\
 On subsequent executions, the generator reuses the existing file unless it is manually removed.
 
-### FileStorageService
+#### FileStorageService
 Saves and loads test documents provided by the `PersistentDataGenerator`.
 
-### OpenSearchDataService
+#### OpenSearchDataService
 Provides operations for creating OpenSearch indices and performing bulk indexing of documents.
 
 ## Load Generator
 
 The Load Generator consists of the following core code components:
 
-### ScenarioConfigLoader
+#### ScenarioConfigLoader
 Reads test scenario configuration from a YAML file and maps it into a `ScenarioConfig` object.
 
-### ScenarioInitializer
+#### ScenarioInitializer
 Implements a `CommandLineRunner` that executes the provided test scenario at application startup.
 
-### LoadRunner
+#### LoadRunner
 To do ...
 
-### MetricsCollector
+#### MetricsCollector
 To do ...
 
-### OpenSearchQueryExecution
+#### OpenSearchQueryExecution
 To do ...
 
 ## Metrics Reporter
