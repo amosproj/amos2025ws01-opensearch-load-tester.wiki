@@ -7,8 +7,13 @@
   - [[Test Data Generator|Test Data Generator]]
   - [[Metrics Reporter|Metrics Reporter]]
 
-**Further Content**
+**Developer Setup**
+
+- [[Developer Setup]]
+  - [[Code Style]]
+  - [[Developer Setup#git-hooks|Git Hooks]]
+
+**Other Content**
 
 - [[Build-&-Deploy]]
-- [[Developer Setup]]
 - [[User-Manual]]
