@@ -8,6 +8,10 @@ It also collects performance metrics during execution and forwards them to the M
 
 All three components, along with the OpenSearch test target, are orchestrated and managed using a single docker-compose setup.
 
+<img src="https://github.com/user-attachments/assets/cd5133be-9ed2-4f6f-aabd-4883ce1b4761" alt="runtime_components_with_storage" width="800">
+<br>
+<em>Figure: OpenSearch Load Tester runtime architecture</em>
+
 ## Test Data Generator
 
 The Test Data Generator consists of the following core code components:
