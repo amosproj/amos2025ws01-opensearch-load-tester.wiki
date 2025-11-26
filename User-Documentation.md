@@ -16,7 +16,7 @@ Each variable includes its default value, description, and when it should be cha
 
 These variables configure how test data is generated and preloaded into OpenSearch.
 
-### **Table: TestDataGenerator Variables**
+**Table: TestDataGenerator Variables**
 
 | Variable                                                 | Default                                                                  | Description                                             | Usage                                                             |
 | -------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -35,7 +35,7 @@ These variables configure how test data is generated and preloaded into OpenSear
 
 These variables define how queries are executed and how performance metrics are sent to the MetricsReporter.
 
-### **Table: LoadGenerator Variables**
+**Table: LoadGenerator Variables**
 
 | Variable                                             | Default                                                                  | Description                                               | Usage                                                |
 | ---------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------- | ---------------------------------------------------- |
@@ -52,7 +52,7 @@ These variables define how queries are executed and how performance metrics are 
 
 These variables control how metrics are aggregated and exposed.
 
-### **Table: MetricsReporter Variables**
+**Table: MetricsReporter Variables**
 
 | Variable                                               | Default          | Description                                | Usage                                    |
 | ------------------------------------------------------ | ---------------- | ------------------------------------------ | ---------------------------------------- |
@@ -78,7 +78,7 @@ These variables configure the embedded OpenSearch test cluster.
 
 ---
 
-# **Common Logging Variables**
+## **Common Logging Variables**
 
 The following variables may be used across multiple services:
 
@@ -94,9 +94,9 @@ These allow centralized configuration via a `.env` file.
 
 ---
 
-# **How to Override Environment Variables**
+## **How to Override Environment Variables**
 
-### **Using a `.env` file**
+ **Using a `.env` file**
 
 ```
 OPENSEARCH_URL=http://localhost:9200
@@ -104,13 +104,13 @@ DATA_GENERATION_COUNT=5000
 LOGGING_LVL_ROOT=INFO
 ```
 
-### **Overriding inline**
+ **Overriding inline**
 
 ```
 docker compose run -e DATA_GENERATION_COUNT=20000 testdata-generator
 ```
 
-### **Overriding inside docker-compose.yml**
+**Overriding inside docker-compose.yml**
 
 ```yaml
 environment:
@@ -142,7 +142,7 @@ scenarios/default-scenario.yaml
 
 ---
 
-# 1. Purpose of Scenario YAML Files
+## 1. Purpose of Scenario YAML Files
 
 A Scenario YAML file allows users to:
 
@@ -155,7 +155,7 @@ A Scenario YAML file allows users to:
 
 ---
 
-# 2. Scenario File Structure
+## 2. Scenario File Structure
 
 Below is the default scenario configuration included in the project:
 
@@ -178,11 +178,11 @@ query:
 
 ---
 
-# 3. Field-by-Field Explanation
+## 3. Field-by-Field Explanation
 
 This table explains each component of the scenario YAML.
 
-### Scenario Metadata
+Scenario Metadata
 
 | Field         | Example          | Description                                            |
 | ------------- | ---------------- | ------------------------------------------------------ |
@@ -193,11 +193,11 @@ The `parameters` section depends on the selected query type.
 
 ---
 
-# 4. Changing the Scenario File
+## 4. Changing the Scenario File
 
 You can create multiple scenario files, for example:
 
-### `scenarios/heavy-load.yaml`
+`scenarios/heavy-load.yaml`
 
 ```yaml
 name: heavy-load
@@ -218,19 +218,19 @@ query:
 
 Then select it using:
 
-### Option A — `.env` file
+Option A — `.env` file
 
 ```
 SCENARIO_CONFIG_PATH=scenarios/heavy-load.yaml
 ```
 
-### Option B — Inline override
+Option B — Inline override
 
 ```
 SCENARIO_CONFIG_PATH=scenarios/heavy-load.yaml docker compose up load-generator
 ```
 
-### Option C — Modify docker-compose
+Option C — Modify docker-compose
 
 ```yaml
 environment:
@@ -239,7 +239,7 @@ environment:
 
 ---
 
-# 5. How the LoadGenerator Uses Scenario YAML
+## 5. How the LoadGenerator Uses Scenario YAML
 
 1. The YAML directory is mounted into the container:
 
@@ -267,7 +267,7 @@ environment:
 
 ---
 
-# 6. Creating Your Own Scenario (Step-by-Step)
+## 6. Creating Your Own Scenario (Step-by-Step)
 
 1. Create a new `.yaml` file in:
 
