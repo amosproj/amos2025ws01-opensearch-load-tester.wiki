@@ -35,6 +35,22 @@ Saves and loads test documents provided by the `PersistentDataGenerator`.
 Provides operations for creating OpenSearch indices and performing bulk indexing of documents.
 
 ## Load Generator
+
+The Load Generator consists of the following core code components:
+
+### ScenarioConfigLoader
+To do ...
+
+### ScenarioInitializer
+To do ...
+
+### LoadRunner
+To do ...
+
+### MetricsCollector
+To do ...
+
+### OpenSearchQueryExecution
 To do ...
 
 ## Metrics Reporter
