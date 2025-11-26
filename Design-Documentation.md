@@ -25,7 +25,7 @@ Implements a `CommandLineRunner` that executes the following steps at applicatio
 Creates test documents with randomized values for the target OpenSearch instance.
 
 - `DynamicDataGenerator`: Generates randomized documents without persisting them locally.
-- `PersistentDataGenerator`: Generates and stores randomized documents (default output: /data/testdata.json).\
+- `PersistentDataGenerator`: Generates and stores randomized documents locally (default output: /data/testdata.json).\
 On subsequent executions, the generator reuses the existing file unless it is manually removed.
 
 ### FileStorageService
