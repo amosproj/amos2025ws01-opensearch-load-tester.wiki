@@ -56,12 +56,12 @@ Implements a `CommandLineRunner` that executes the provided test scenario at app
 
 #### LoadRunnerService
 
-Handles the creation, execution and collection of execution threads. It is responsible for the LoadGenerator's workflow.
-Implements an `execute()` method which execute a LoadTest by given parameters.
+Handles the creation, execution and collection of execution threads. It is responsible for the Load Generator's workflow.
+Implements an `execute()` method which executes a load test by given parameters.
 
 #### QueryExecution Interface
 
-Implements a `run()` method for one single execution of a query.
+Implements a `Runnable` `run()` method for one single execution of a query.
 `OpenSearchQueryExecution` is a specialized class for OpenSearch queries.
 
 #### MetricsCollector
