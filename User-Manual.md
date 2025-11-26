@@ -45,7 +45,8 @@ OPENSEARCH_URL | http://test-target-opensearch:9200 | URL of the OpenSearch inst
 METRICS_REPORTER_URL | http://metrics-reporter:8080/api/ | Base URL of the MetricsReporter REST API where metrics are submitted. | Modify this if the MetricsReporter runs in another container, another host, or exposes a different port.
 LOGGING_LEVEL_ROOT | ERROR | Global logging level. | Change to `INFO` or `DEBUG` when analyzing load runs.
 LOGGING_LEVEL_ORG_ELASTICSEARCH | ERROR | Logging for OpenSearch client code. | Rarely changed.
-LOGGING_LEVEL_COM_OPENSEARCHLOADTESTER_LOADGENERATOR | INFO | Logging level for LoadGenerator package. | Increase to `DEBUG` for troubleshooting.
+LOGGING_LEVEL_COM_
+OPENSEARCHLOADTESTER_LOADGENERATOR | INFO | Logging level for LoadGenerator package. | Increase to `DEBUG` for troubleshooting.
 
 
 
