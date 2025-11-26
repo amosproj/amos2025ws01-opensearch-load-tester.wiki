@@ -7,7 +7,7 @@
   - [[Test Data Generator|Test Data Generator]]
   - [[Metrics Reporter|Metrics Reporter]]
 
-**Weitere Inhalte**
+**Further Content**
 
 - [[Build-&-Deploy]]
 - [[Developer Setup]]
