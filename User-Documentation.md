@@ -184,10 +184,19 @@ This table explains each component of the scenario YAML.
 
 Scenario Metadata
 
-| Field         | Example          | Description                                            |
-| ------------- | ---------------- | ------------------------------------------------------ |
-| name          | default-scenario | Human-readable name for identifying scenarios.         |
-| document_type | ANO              | Document/index type the scenario targets (ANO or DUO). |
+| Field                            | Example            | Allowed Values / Options                                                                                               | Explanation                                                                                              |
+| -------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **name**                         | `default-scenario` | Any text (string)                                                                                                      | A human-readable scenario name used to identify test configurations. No functional effect.               |
+| **document_type**                | `ANO`              | `ANO`, `DUO`                                                                                                           | Specifies which dataset/index the scenario targets. Must match what the TestDataGenerator created.       |
+| **duration**                     | `PT5M`             | ISO-8601 durations:<br>• `PT10S` (10s)<br>• `PT30S` (30s)<br>• `PT1M` (1 min)<br>• `PT5M` (5 min)<br>• `PT30M`, `PT1H` | Total duration of the load test.                               |
+| **queries_per_second**           | `50`               | Any positive integer:<br>• Light: 1–10<br>• Normal: 10–50<br>• Heavy: 100–500<br>                     | Target QPS the load generator attempts to maintain. Higher values = more stress on OpenSearch.           |
+| **warm_up_duration**             | `PT30S`            | ISO-8601 durations                                                                                                     | Time period before the main test where load increases gradually.          |
+| **ramp_up_duration**             | `PT1M`             | ISO-8601 durations                                                                                                     | Time over which the system slowly ramps to the full QPS.  |
+| **concurrency.client_size**      | `10`               | Integer 1–200                                                                                                          | Number of logical “clients”. Represents user sessions simulated concurrently.  |
+| **concurrency.thread_pool_size** | `5`                | Integer 1–100                                                                                                          | Number of threads sending requests in parallel. Higher value increases CPU use and request throughput.   |
+| **query.type**                   | `YEAR_RANGE`       | Currently supported:<br>• `YEAR_RANGE`                                                                                 | Defines the query pattern the LoadGenerator executes.  |
+| **query.parameters**        | `2010`             | Type needed by parameter. | Any paramenter needed by query.                                                                           |
+
 
 The `parameters` section depends on the selected query type.
 
