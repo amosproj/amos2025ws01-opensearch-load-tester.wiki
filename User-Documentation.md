@@ -265,7 +265,7 @@ environment:
 5. Start the system:
 
    ```
-   docker compose up --build
+   make build
    ```
 
 ---
