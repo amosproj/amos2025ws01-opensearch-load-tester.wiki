@@ -1,6 +1,8 @@
+<img src="https://github.com/user-attachments/assets/bca47974-651c-4e81-bd67-6e6cc4c3cf6b" alt="FINAL_LOGO_" width="300">
+
 Welcome to the Opensearch Load Tester Wiki!
 
-<img src="https://github.com/user-attachments/assets/bca47974-651c-4e81-bd67-6e6cc4c3cf6b" alt="FINAL_LOGO_" width="300">
+The **OpenSearch Load Tester** is a tool designed to evaluate the performance limits of a single OpenSearch instance.
 
 # Topics
 
