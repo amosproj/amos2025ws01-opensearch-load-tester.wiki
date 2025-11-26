@@ -67,7 +67,7 @@ When triggered, it sends all metrics data to the MetricsReporter component by HT
 The MetricsReporter consists of the following core code components:
 
 #### ReportController
-Receives all metrics data of all LoadGenerators by API endpoint and stores them.
+Receives all metrics data from all LoadGenerators by API endpoint and stores them.
 
 #### ReportCreator
 Creates and stores the final report. Performs all neccesary post-processing of data.
