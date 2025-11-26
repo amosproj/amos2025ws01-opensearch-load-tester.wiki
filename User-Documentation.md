@@ -274,7 +274,7 @@ environment:
 5. Start the system:
 
    ```
-   make build
+   make build && make run
    ```
 
 ---
