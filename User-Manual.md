@@ -30,8 +30,7 @@ DATA_GENERATION_DOCUMENT_TYPE | ano | Type of document to generate. | Use ano or
 DATA_GENERATION_COUNT | 10 | Total number of documents to create. | Increase to preload larger datasets.
 LOGGING_LEVEL_ROOT | ERROR | Global logging level. | Change to `INFO` or `DEBUG` when troubleshooting.
 LOGGING_LEVEL_ORG_ELASTICSEARCH | ERROR | Logging level for OpenSearch client. | Normally left unchanged.
-LOGGING_LEVEL_COM_
-OPENSEARCHLOADTESTER_TESTDATAGENERATOR | INFO | Logging level for TestDataGenerator package. | Increase to `DEBUG` for deep debugging.
+LOGGING_LEVEL_COM_OPENSEARCHLOADTESTER_TESTDATAGENERATOR | INFO | Logging level for TestDataGenerator package. | Increase to `DEBUG` for deep debugging.
 
 
 <h2>LoadGenerator – Environment Variables</h2>
@@ -45,8 +44,7 @@ OPENSEARCH_URL | http://test-target-opensearch:9200 | URL of the OpenSearch inst
 METRICS_REPORTER_URL | http://metrics-reporter:8080/api/ | Base URL of the MetricsReporter REST API where metrics are submitted. | Modify this if the MetricsReporter runs in another container, another host, or exposes a different port.
 LOGGING_LEVEL_ROOT | ERROR | Global logging level. | Change to `INFO` or `DEBUG` when analyzing load runs.
 LOGGING_LEVEL_ORG_ELASTICSEARCH | ERROR | Logging for OpenSearch client code. | Rarely changed.
-LOGGING_LEVEL_COM_
-OPENSEARCHLOADTESTER_LOADGENERATOR | INFO | Logging level for LoadGenerator package. | Increase to `DEBUG` for troubleshooting.
+LOGGING_LEVEL_COM_OPENSEARCHLOADTESTER_LOADGENERATOR | INFO | Logging level for LoadGenerator package. | Increase to `DEBUG` for troubleshooting.
 
 
 
