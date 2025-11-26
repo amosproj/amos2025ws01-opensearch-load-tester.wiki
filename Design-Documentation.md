@@ -43,10 +43,10 @@ Provides operations for creating OpenSearch indices and performing bulk indexing
 The Load Generator consists of the following core code components:
 
 ### ScenarioConfigLoader
-To do ...
+Reads test scenario configuration from a YAML file and maps it into a `ScenarioConfig` object.
 
 ### ScenarioInitializer
-To do ...
+Implements a `CommandLineRunner` that executes the provided test scenario at application startup.
 
 ### LoadRunner
 To do ...
