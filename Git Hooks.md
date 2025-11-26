@@ -1,4 +1,6 @@
-# Git Hooks
+# Developer Setup: Git Hooks
+
+Back to [[Developer Setup]].
 
 Short guide for the `prepare-commit-msg` hook that enforces signed-off commits and derives co-authors from `@username` mentions.
 
