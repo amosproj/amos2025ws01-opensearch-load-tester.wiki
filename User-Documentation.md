@@ -64,11 +64,11 @@ These variables control how metrics are aggregated and exposed.
 
 ---
 
-# **OpenSearch Test Target – Environment Variables**
+## **OpenSearch Test Target – Environment Variables**
 
 These variables configure the embedded OpenSearch test cluster.
 
-### **Table: OpenSearch Target Variables**
+**Table: OpenSearch Target Variables**
 
 | Variable                | Default           | Description                                 | Usage                                       |
 | ----------------------- | ----------------- | ------------------------------------------- | ------------------------------------------- |
