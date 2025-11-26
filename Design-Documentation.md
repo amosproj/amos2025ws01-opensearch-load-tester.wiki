@@ -125,11 +125,3 @@ Design overview of the Metrics Reporter service that collects load-test metrics,
 ### Extensibility notes
 
 - To add new derived metrics, extend `QueryResult` and `TestRunReport.Statistics`, then update `ReportService.calculateStatistics`.
-
-#### ReportController
-
-Receives all metrics data from all LoadGenerators by API endpoint and stores them.
-
-#### ReportCreator
-
-Creates and stores the final report. Performs all neccesary post-processing of data.
