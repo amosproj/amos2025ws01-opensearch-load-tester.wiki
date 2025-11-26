@@ -123,7 +123,7 @@ environment:
 
 # YAML Scenario Configuration
 
-The **LoadGenerator** supports scenario-based configuration using YAML files.
+The **Load Generator** supports scenario-based configuration using YAML files.
 Each scenario YAML file defines how a load test behaves: duration, QPS, concurrency, and the type of queries executed against OpenSearch.
 
 Scenarios are stored in:
