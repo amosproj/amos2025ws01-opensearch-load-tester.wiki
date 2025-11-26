@@ -48,14 +48,18 @@ Reads test scenario configuration from a YAML file and maps it into a `ScenarioC
 #### ScenarioInitializer
 Implements a `CommandLineRunner` that executes the provided test scenario at application startup.
 
-#### LoadRunner
-To do ...
+#### LoadRunnerService
+Handles the creation, execution and collection of execution threads. It is responsible for the LoadGenerator's workflow.
+Implements an `execute()` method which execute a LoadTest by given parameters.
+
+#### QueryExecution Interface
+Implements a `run()` method for one single execution of a query. 
+`OpenSearchQueryExecution` is a specialized class for **OpenSearch queries**.
 
 #### MetricsCollector
-To do ...
+Receives and stores metrics from each QueryExecution.
 
-#### OpenSearchQueryExecution
-To do ...
+#### Metrics Reporter Client
+When triggered, it sends all metrics data to the MetricsReporter component by HTTP request.
 
 ## Metrics Reporter
-To do ...
