@@ -45,7 +45,7 @@ These variables define how queries are executed and how performance metrics are 
 | LOGGING_LEVEL_ROOT                                   | ERROR                                                                    | Global logging level.                                     | Change to `INFO` or `DEBUG` when analyzing runs.     |
 | LOGGING_LEVEL_ORG_ELASTICSEARCH                      | ERROR                                                                    | Logging for OpenSearch client.                            | Rarely changed.                                      |
 | LOGGING_LEVEL_COM_OPENSEARCHLOADTESTER_LOADGENERATOR | INFO                                                                     | Logging for LoadGenerator package.                        | Increase to `DEBUG` during troubleshooting.          |
-
+|SCENARIO_CONFIG_PATH${SCENARIO_CONFIG_PATH:-scenarios/default-scenario.yaml} |Path to the scenario YAML file used by the LoadGenerator. |Override to change which scenario is executed.
 ---
 
 ## **MetricsReporter – Environment Variables**
@@ -239,35 +239,7 @@ environment:
 
 ---
 
-## 5. How the LoadGenerator Uses Scenario YAML
-
-1. The YAML directory is mounted into the container:
-
-   ```yaml
-   - ./load-generator/scenarios:/app/scenarios:ro
-   ```
-
-2. LoadGenerator reads the file from:
-
-   ```
-   /load-generator/scenarios/<file>
-   ```
-
-3. The scenario fields control:
-
-   * internal thread pool
-   * QPS controller
-   * warm-up behavior
-   * ramp-up behavior
-   * selected query type
-   * query parameters
-   * test duration
-
-4. Metrics are sent to MetricsReporter automatically.
-
----
-
-## 6. Creating Your Own Scenario (Step-by-Step)
+## 5. Creating Your Own Scenario (Step-by-Step)
 
 1. Create a new `.yaml` file in:
 
