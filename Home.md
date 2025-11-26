@@ -5,3 +5,7 @@ Welcome to the Opensearch Load Tester Wiki!
 </p>
 
 # Topics
+
+- [User Documentation](https://github.com/amosproj/amos2025ws01-opensearch-load-tester/wiki/User-Documentation)
+- [Design Documentation](https://github.com/amosproj/amos2025ws01-opensearch-load-tester/wiki/Design-Documentation)
+- [Build Documentation](https://github.com/amosproj/amos2025ws01-opensearch-load-tester/wiki/Build-Documentation)
