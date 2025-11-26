@@ -12,7 +12,7 @@ Each variable includes its default value, description, and when it should be cha
 
 ---
 
-# **TestDataGenerator – Environment Variables**
+## **TestDataGenerator – Environment Variables**
 
 These variables configure how test data is generated and preloaded into OpenSearch.
 
@@ -31,7 +31,7 @@ These variables configure how test data is generated and preloaded into OpenSear
 
 ---
 
-# **LoadGenerator – Environment Variables**
+## **LoadGenerator – Environment Variables**
 
 These variables define how queries are executed and how performance metrics are sent to the MetricsReporter.
 
@@ -48,7 +48,7 @@ These variables define how queries are executed and how performance metrics are 
 
 ---
 
-# **MetricsReporter – Environment Variables**
+## **MetricsReporter – Environment Variables**
 
 These variables control how metrics are aggregated and exposed.
 
@@ -64,7 +64,7 @@ These variables control how metrics are aggregated and exposed.
 
 ---
 
-## **OpenSearch Test Target – Environment Variables**
+### **OpenSearch Test Target – Environment Variables**
 
 These variables configure the embedded OpenSearch test cluster.
 
@@ -78,7 +78,7 @@ These variables configure the embedded OpenSearch test cluster.
 
 ---
 
-## **Common Logging Variables**
+### **Common Logging Variables**
 
 The following variables may be used across multiple services:
 
@@ -94,7 +94,7 @@ These allow centralized configuration via a `.env` file.
 
 ---
 
-## **How to Override Environment Variables**
+### **How to Override Environment Variables**
 
  **Using a `.env` file**
 
