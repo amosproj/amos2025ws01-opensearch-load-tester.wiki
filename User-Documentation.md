@@ -37,15 +37,14 @@ These variables define how queries are executed and how performance metrics are 
 
 **Table: LoadGenerator Variables**
 
-| Variable                                                                     | Default                                                                   | Description                                               | Usage                                                |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------- |
-| SPRING_APPLICATION_NAME                                                      | load-generator                                                            | Name of the Spring Boot application.                      | Normally not changed.                                |
-| OPENSEARCH_URL                                                               | [http://test-target-opensearch:9200/](http://test-target-opensearch:9200) | URL of the OpenSearch instance the LoadGenerator queries. | Change if OpenSearch runs elsewhere.                 |
-| METRICS_REPORTER_URL                                                         | [http://metrics-reporter:8080/api/](http://metrics-reporter:8080/api/)    | Base URL for metrics submission.                          | Modify if MetricsReporter runs on another host/port. |
-| LOGGING_LEVEL_ROOT                                                           | ERROR                                                                     | Global logging level.                                     | Change to `INFO` or `DEBUG` when analyzing runs.     |
-| LOGGING_LEVEL_ORG_ELASTICSEARCH                                              | ERROR                                                                     | Logging for OpenSearch client.                            | Rarely changed.                                      |
-| LOGGING_LEVEL_COM_OPENSEARCHLOADTESTER_LOADGENERATOR                         | INFO                                                                      | Logging for LoadGenerator package.                        | Increase to `DEBUG` during troubleshooting.          |
-| SCENARIO_CONFIG_PATH${SCENARIO_CONFIG_PATH:-scenarios/default-scenario.yaml} | Path to the scenario YAML file used by the LoadGenerator.                 | Override to change which scenario is executed.            |
+| Variable                                                                      | Default                                                                   | Description                                                   | Usage                                                |
+|-------------------------------------------------------------------------------|---------------------------------------------------------------------------|---------------------------------------------------------------|------------------------------------------------------|
+| OPENSEARCH_URL                                                                | [http://test-target-opensearch:9200/](http://test-target-opensearch:9200) | URL of the OpenSearch instance the LoadGenerator queries.     | Change if OpenSearch runs elsewhere.                 |
+| | LOGGING_LEVEL_ROOT                                       | INFO                                                          | Logging level for spring boot application            | Change to `INFO` or `DEBUG` when troubleshooting.                 |
+| LOAD_GENERATOR_REPLICAS                                                       | 1                                                                         | Expected number of load-generator replicas.                   | Bump when scaling out generators.                    |
+| METRICS_REPORTER_URL                                                          | [http://metrics-reporter:8080/api/](http://metrics-reporter:8080/api/)    | Base URL for metrics submission.                              | Modify if MetricsReporter runs on another host/port. |
+| METRICS_BATCH_SIZE | 1000 | Number of metrics to batch before sending to MetricsReporter. | Increase to reduce network overhead at high QPS.     |
+| SCENARIO_CONFIG_PATH | ano-low-scenario.yaml              | Path to the scenario YAML file used by the LoadGenerator.     | Override to change which scenario is executed.       |
 
 ---
 
@@ -135,13 +134,13 @@ Scenarios are stored in:
 The scenario used at runtime is selected via:
 
 ```
-SCENARIO_CONFIG_PATH
+SCENARIO_CONFIG
 ```
 
 Default:
 
 ```
-scenarios/default-scenario.yaml
+ano-low-scenario.yaml
 ```
 
 ---
@@ -164,20 +163,43 @@ A Scenario YAML file allows users to:
 Below is the default scenario configuration included in the project:
 
 ```yaml
-name: default-scenario
+---
+name: ano-low-scenario
 document_type: ANO
-duration: PT5M
-queries_per_second: 50
-warm_up_duration: PT30S
-ramp_up_duration: PT1M
-concurrency:
-  client_size: 10
-  thread_pool_size: 5
-query:
-  type: YEAR_RANGE
-  parameters:
-    from: 2010
-    to: 2025
+schedule_duration: PT10S
+queries_per_second: 100
+query_response_timeout: PT30S
+enable_warm_up: true
+query_mix:
+   - ANO_PAYROLL_RANGE
+   - ANO_CLIENTS_AGGREGATION
+   - ANO_CLIENT_BY_YEAR
+   - ANO_PAYROLL_TYPE_LANGUAGE
+```
+
+To configure precentages for each query type use the following format:
+
+```yaml
+---
+name: ano-medium-scenario
+document_type: ANO
+schedule_duration: PT30S
+queries_per_second: 200
+query_response_timeout: PT60S
+enable_warm_up: true
+query_mix:
+   - type: ANO_PAYROLL_RANGE
+     percent: 20
+   - type: ANO_CLIENTS_AGGREGATION
+     percent: 10
+   - type: ANO_CLIENT_BY_YEAR
+     percent: 5
+   - type: ANO_PAYROLL_TYPE_LANGUAGE
+     percent: 5
+   - type: ANO_MULTI_REGEX
+     percent: 30
+   - type: DOCNAME_REGEX
+     percent: 30
 ```
 
 ---
@@ -188,18 +210,16 @@ This table explains each component of the scenario YAML.
 
 Scenario Metadata
 
-| Field                            | Example            | Allowed Values / Options                                                                                               | Explanation                                                                                            |
-| -------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| **name**                         | `default-scenario` | Any text (string)                                                                                                      | A human-readable scenario name used to identify test configurations. No functional effect.             |
-| **document_type**                | `ANO`              | `ANO`, `DUO`                                                                                                           | Specifies which dataset/index the scenario targets. Must match what the TestDataGenerator created.     |
-| **duration**                     | `PT5M`             | ISO-8601 durations:<br>• `PT10S` (10s)<br>• `PT30S` (30s)<br>• `PT1M` (1 min)<br>• `PT5M` (5 min)<br>• `PT30M`, `PT1H` | Total duration of the load test.                                                                       |
-| **queries_per_second**           | `50`               | Any positive integer:<br>• Light: 1–10<br>• Normal: 10–50<br>• Heavy: 100–500<br>                                      | Target QPS the load generator attempts to maintain. Higher values = more stress on OpenSearch.         |
-| **warm_up_duration**             | `PT30S`            | ISO-8601 durations                                                                                                     | Time period before the main test where load increases gradually.                                       |
-| **ramp_up_duration**             | `PT1M`             | ISO-8601 durations                                                                                                     | Time over which the system slowly ramps to the full QPS.                                               |
-| **concurrency.client_size**      | `10`               | Integer 1–200                                                                                                          | Number of logical “clients”. Represents user sessions simulated concurrently.                          |
-| **concurrency.thread_pool_size** | `5`                | Integer 1–100                                                                                                          | Number of threads sending requests in parallel. Higher value increases CPU use and request throughput. |
-| **query.type**                   | `YEAR_RANGE`       | Currently supported:<br>• `YEAR_RANGE`                                                                                 | Defines the query pattern the LoadGenerator executes.                                                  |
-| **query.parameters**             | `2010`             | Type needed by parameter.                                                                                              | Any paramenter needed by query.                                                                        |
+|                        Field |                Example | Allowed Values / Options                                                                                | Explanation                                                                                      |
+|-----------------------------:|-----------------------:| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+|                        `name` |     `ano-low-scenario` | Any text (string)                                                                                       | Human‑readable scenario identifier.                                                              |
+|              `document_type` |                  `ANO` | `ANO`, `DUO`                                                                                                          | Specifies which dataset/index the scenario targets. Must match what the TestDataGenerator created.     |
+| `schedule_schedule_duration` |                 `PT10S` | ISO-8601 durations:<br>• `PT10S` (10s)<br>• `PT30S` (30s)<br>• `PT1M` (1 min)<br>• `PT5M` (5 min)<br>• `PT30M`, `PT1H` | Total duration of the load test.                                                                       |
+|         `queries_per_second` |                  `200` | Any positive integer                                                                                    | Target QPS the generator tries to maintain.                                                      |
+|     `query_response_timeout` |                `PT60S` | ISO‑8601 duration                                                                                        | Per‑request client timeout.                                                                      |
+|             `enable_warm_up` |                 `true` | `true` \| `false`                                                                                       | Enable a warm‑up phase before the main run.                                                      |
+|                  `query_mix` |            see example | List of entries: either a string type or object `{ type: <NAME>, percent: <INT> }`. Percent sum to 100 | Weighted query selection; `percent` controls relative frequency of each `type`.                 |
+
 
 The `parameters` section depends on the selected query type.
 
@@ -207,46 +227,25 @@ The `parameters` section depends on the selected query type.
 
 ## 4. Changing the Scenario File
 
-You can create multiple scenario files, for example:
-
-`scenarios/heavy-load.yaml`
-
-```yaml
-name: heavy-load
-document_type: ANO
-duration: PT5M
-queries_per_second: 200
-warm_up_duration: PT1M
-ramp_up_duration: PT2M
-concurrency:
-  client_size: 50
-  thread_pool_size: 20
-query:
-  type: YEAR_RANGE
-  parameters:
-    from: 2024
-    to: 2025
-```
-
-Then select it using:
+You can create multiple scenario files. Then select the desired scenario using:
 
 Option A — `.env` file
 
 ```
-SCENARIO_CONFIG_PATH=scenarios/heavy-load.yaml
+SCENARIO_CONFIG=ano-high-scenario.yaml
 ```
 
 Option B — Inline override
 
 ```
-SCENARIO_CONFIG_PATH=scenarios/heavy-load.yaml docker compose up load-generator
+SCENARIO_CONFIG=ano-high-scenario.yaml docker compose up load-generator
 ```
 
 Option C — Modify docker-compose
 
 ```yaml
 environment:
-  - SCENARIO_CONFIG_PATH=scenarios/heavy-load.yaml
+  - SCENARIO_CONFIG=ano-high-scenario.yaml
 ```
 
 ---
@@ -261,20 +260,13 @@ environment:
 
 2. Add your scenario fields.
 
-3. Adjust:
-
-   - duration
-   - QPS
-   - query type
-   - concurrency
-
-4. Select it using:
+3. Select it using:
 
    ```
-   SCENARIO_CONFIG_PATH=scenarios/my-scenario.yaml
+   SCENARIO_CONFIG=<your-scenario.yaml>
    ```
 
-5. Start the system:
+4. Start the system:
 
    ```
    make build && make run
