@@ -38,8 +38,8 @@ The load-testing environment consists of the following containers specified in `
 | loki                   | Pulled from Docker Hub                   |
 | grafana                | Pulled from Docker Hub                   |
 
-Alloy is used as a log shipper to send OpenSearch logs to Loki, which Grafana then visualizes.
-Grafana can be accessed on port `3000` of the host machine.
+`Alloy` is used as a log shipper to send OpenSearch logs to `Loki`, which `Grafana` then visualizes.
+`Grafana` can be accessed on port `3000` of the host machine.
 
 ## Dockerfiles
 
