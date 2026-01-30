@@ -7,9 +7,9 @@ bash start-ui.sh rebuild
 ```
 
 This command first builds the UI and opens an interface where you can configure and launch load tests with a few clicks.
-When you click the `Start Load Test` button, the script builds all required Docker images and starts the complete OpenSearch load-tester stack.
+When you click the "Start Load Test" button, the script builds all required Docker images and starts the complete OpenSearch load-tester stack.
 
-To remove everything created during the build process (containers, volumes, and images), click the `clean` button.
+To remove everything created during the build process (containers, volumes, and images), click the "clean" button.
 
 ---
 
@@ -37,6 +37,9 @@ The load-testing environment consists of the following containers specified in `
 | alloy                  | Pulled from Docker Hub                   |
 | loki                   | Pulled from Docker Hub                   |
 | grafana                | Pulled from Docker Hub                   |
+
+Alloy is used as a log shipper to send OpenSearch logs to Loki, which Grafana then visualizes.
+Grafana can be accessed on port `3000` of the host machine.
 
 ## Dockerfiles
 
