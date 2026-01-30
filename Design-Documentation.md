@@ -121,8 +121,8 @@ and reports the resulting metrics to the MetricsCollector.
 - performs graceful shutdown and cleanup.
 
 ### MetricsCollector
-- Collects `MetricsDto` objects into a buffer and, when the configurable batch size is reached or on flush, 
-- sends batches to the `MetricsReporterClient`.
+- Collects `MetricsDto` objects into a buffer 
+- when the configurable batch size is reached or on flush sends batches to the `MetricsReporterClient`
 
 ### MetricsReporterClient
 Serializes metrics and finish signals to JSON and POSTs them to the configured Metrics Reporter endpoints.
