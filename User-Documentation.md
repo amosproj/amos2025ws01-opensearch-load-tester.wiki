@@ -10,8 +10,8 @@ The `rebuild` flag triggers a complete rebuild of all components.
 Note: On the first run, the script will automatically build the UI if it hasn't been created yet before spawning the graphical interface.
 Once launched, you can configure and initiate load tests using the dashboard.
 
-<!-- TODO -->
-> screenshot of UI
+
+> <img width="1131" height="1011" alt="image" src="https://github.com/user-attachments/assets/520ab2d3-0b21-40e0-822c-b63f1bc6b926" />
 
 
 **Configuration Options**
