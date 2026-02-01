@@ -128,7 +128,7 @@ Each scenario YAML file defines how a load test behaves: duration, QPS, concurre
 Scenarios are stored in:
 
 ```
-./load-generator/scenarios/
+./load-generator/src/main/resources/scenarios
 ```
 
 The scenario used at runtime is selected via:
