@@ -27,7 +27,7 @@ You can customize the following parameters for your load test:
 
 
 > Tip: If you select `custom-scenario.yaml` , you can visually design your own scenario using the graphical editor.
-> screenshot 
+<img width="802" height="409" alt="image" src="https://github.com/user-attachments/assets/3c27f66f-eb32-4b0a-a6d5-4af1a8fa90a4" />
 
 **Execution and Results**
 
