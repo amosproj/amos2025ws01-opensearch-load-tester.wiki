@@ -255,7 +255,7 @@ environment:
 1. Create a new `.yaml` file in:
 
    ```
-   load-generator/scenarios/
+   ./load-generator/src/main/resources/scenarios
    ```
 
 2. Add your scenario fields.
