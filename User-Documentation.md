@@ -38,8 +38,7 @@ You can view the results in Grafana:
 > 
 > Path: Dashboards → Load Testing → OpenSearch Load Test
 
-<img width="1479" height="931" alt="image" src="https://github.com/user-attachments/assets/9a11ad2a-aeb5-46a1-a9b6-fadef5ecf0e7" />
-
+<img width="1211" height="942" alt="image" src="https://github.com/user-attachments/assets/3080a3ca-5b28-41d9-a71c-86e0f26816b1" />
 
 # Make
 
