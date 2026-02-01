@@ -13,6 +13,8 @@ All three components, along with the OpenSearch test target, are orchestrated an
 <br>
 <em>Figure: OpenSearch Load Tester runtime architecture</em>
 
+---
+
 ## Test Data Generator
 
 The Test Data Generator consists of the following core code components:
@@ -42,6 +44,8 @@ Saves and loads test documents provided by the `PersistentDataGenerator`.
 
 Provides operations for creating OpenSearch indices and performing bulk indexing of documents.
 
+---
+
 ## Load Generator
 
 The Load Generator is responsible for executing load tests against the target OpenSearch instance and reporting performance metrics to the Metrics Reporter.
@@ -52,60 +56,55 @@ Initializes and starts the load test on application startup:
 - optionally runs a warm-up phase 
 - synchronizes global start across replicas 
 - invokes the LoadRunner to execute the ScenarioConfig
-- reports success or failure to the MetricsReporterClient.
+- reports success or failure to the MetricsReporterClient. 
+#### ScenarioConfigLoader.class
+Reads test scenario configuration from a YAML file and maps it into a `ScenarioConfig` object.
 
 ### LoadTestStartSyncClient
 - Registers the load generator as READY with the Metrics Reporter 
 - polls the shared synchronization status until global start is allowed
 - waits until the planned start time.
 
-### ScenarioConfigLoader
-Reads test scenario configuration from a YAML file and maps it into a `ScenarioConfig` object.
-
-### Queries
+### Query Strategy
 - Generate parameterize query instances matching test data values 
-- populate a query templates
+- fill out query template
 
-**AbstractQuery**  
+##### AbstractQuery.class
 Base class that manages query parameters and the query template path 
 - provides shared helpers  
 - returns the template path together with resolved parameters for execution.
+<br><br>
+#### Available Queries
 
-| File | Short description |
-|---|---|
-| `AnoClientByYearQuery.java` | Generates a query that filters Ano clients by a specific year, populates template parameters and returns the template path and parameters. |
-| `AnoClientsAggregationQuery.java` | Builds an aggregation query over Ano clients (counts/metrics), fills parameters and returns the template path. |
-| `AnoDisMaxExpensiveQuery.java` | Creates a `dis_max` query tuned to surface expensive Ano documents, supplies parameters and template path. |
-| `AnoDisMaxQuery.java` | Produces a general `dis_max` query for Ano documents, populates parameters and returns the template. |
-| `AnoMultiRegexQuery.java` | Generates a query with multiple regex conditions for Ano fields, fills regex parameters and returns the template path. |
-| `AnoPayrollRangeQuery.java` | Builds a payroll range query (`from_year` / `to_year`) for Ano, sets range parameters and returns the template. |
-| `AnoPayrollTypeLanguageQuery.java` | Generates a query filtering by payroll type and language for Ano, populates parameters and returns template path. |
-| `AnoPrefixMatchQuery.java` | Creates a prefix match query on Ano fields, fills required parameters and returns the template. |
-| `AnoPrefixRangeQuery.java` | Combines prefix and range criteria for Ano, populates parameters and returns the template path. |
-| `DocNameRegexQuery.java` | Produces a regex-based query against document names, supplies the regex parameter and template path. |
-| `DuoBookingByAmountRangeQuery.java` | Generates a booking query filtering by amount range for Duo, sets `from`/`to` amount parameters and returns the template. |
-| `DuoBookingByClientAndStateQuery.java` | Builds a booking query that filters by client and state, fills parameters and returns the template path. |
-| `DuoBookingByCostcenterAndDateQuery.java` | Creates a booking query filtering by cost center and date, populates date and costcenter parameters and returns the template. |
-| `DuoClientByCustomerNumberQuery.java` | Generates a query retrieving Duo clients by customer number, fills parameter and returns template path. |
-| `DuoClientByNameAndStateQuery.java` | Builds a query filtering Duo clients by name and state, populates parameters and returns the template. |
-| `DuoComplexQuery.java` | Produces a composite/complex query combining multiple criteria for Duo data and returns template plus parameters. |
-| `DuoDateRangeQuery.java` | Generates a date-range query for Duo documents (from/to), sets date parameters and returns the template. |
-| `DuoInvoiceCategoryQuery.java` | Builds an invoice query filtering by category for Duo, fills category parameter and returns template path. |
-| `DuoInvoiceDisMaxExpensiveQuery.java` | Creates a `dis_max` query targeting expensive Duo invoices, populates parameters and returns the template. |
-| `DuoInvoiceDisMaxQuery.java` | Produces a general `dis_max` query for Duo invoices, sets parameters and returns the template. |
-| `DuoMultiPrefixSortQuery.java` | Generates a query with multiple prefix filters and sorting for Duo, fills parameters and returns template. |
-| `DuoMultiRegexQuery.java` | Builds a query using multiple regex filters for Duo fields, populates regex parameters and returns the template. |
-| `DuoStateLocationQuery.java` | Creates a query that filters Duo documents by state and location, sets parameters and returns the template path. |
-| `span/AnoSpanNearQuery.java` | Produces a `span_near` positional query for Ano fields, fills positional parameters and returns the template. |
-| `span/DuoSpanNearQuery.java` | Generates a `span_near` positional query for Duo fields, supplies positional parameters and returns the template. |
-| `specialized/AnoMoreLikeThisQuery.java` | Builds a `more_like_this` query for Ano to find similar documents, populates parameters and returns the template. |
-| `specialized/DuoMoreLikeThisQuery.java` | Creates a `more_like_this` query for Duo to find similar documents, fills parameters and returns the template. |
-
-
-### QueryPoolBuilder
-Constructs a weighted pool of QueryType values from a ScenarioConfig's queryMix, where 
-- textual entries add a single instance 
-- object entries with type and percent add the type repeated percent times for weighted selection.
+| File | Short description                                                          |
+|---|----------------------------------------------------------------------------|
+| `AnoClientByYearQuery.java` | Generates a query that filters Ano clients by a specific year              |
+| `AnoClientsAggregationQuery.java` | Builds an aggregation query over Ano clients (counts/metrics)              |
+| `AnoDisMaxExpensiveQuery.java` | Creates a `dis_max` query tuned to surface expensive Ano documents         |
+| `AnoDisMaxQuery.java` | Produces a general `dis_max` query for Ano documents                       |
+| `AnoMultiRegexQuery.java` | Generates a query with multiple regex conditions for Ano fields            |
+| `AnoPayrollRangeQuery.java` | Builds a payroll range query for Ano                            |
+| `AnoPayrollTypeLanguageQuery.java` | Generates a query filtering by payroll type and language for Ano           |
+| `AnoPrefixMatchQuery.java` | Creates a prefix match query on Ano fields                                 |
+| `AnoPrefixRangeQuery.java` | Combines prefix and range criteria for Ano                                 |
+| `DocNameRegexQuery.java` | Produces a regex-based query against document names                        |
+| `DuoBookingByAmountRangeQuery.java` | Generates a booking query filtering by amount range for Duo                |
+| `DuoBookingByClientAndStateQuery.java` | Builds a booking query that filters by client and state                    |
+| `DuoBookingByCostcenterAndDateQuery.java` | Creates a booking query filtering by cost center and date                  |
+| `DuoClientByCustomerNumberQuery.java` | Generates a query retrieving Duo clients by customer number                |
+| `DuoClientByNameAndStateQuery.java` | Builds a query filtering Duo clients by name and state                     |
+| `DuoComplexQuery.java` | Produces a composite/complex query combining multiple criteria for Duo data |
+| `DuoDateRangeQuery.java` | Generates a date-range query for Duo documents (from/to)                   |
+| `DuoInvoiceCategoryQuery.java` | Builds an invoice query filtering by category for Duo                      |
+| `DuoInvoiceDisMaxExpensiveQuery.java` | Creates a `dis_max` query targeting expensive Duo invoices                 |
+| `DuoInvoiceDisMaxQuery.java` | Produces a general `dis_max` query for Duo invoices                        |
+| `DuoMultiPrefixSortQuery.java` | Generates a query with multiple prefix filters and sorting for Duo         |
+| `DuoMultiRegexQuery.java` | Builds a query using multiple regex filters for Duo fields                 |
+| `DuoStateLocationQuery.java` | Creates a query that filters Duo documents by state and location           |
+| `span/AnoSpanNearQuery.java` | Produces a `span_near` positional query for Ano fields                     |
+| `span/DuoSpanNearQuery.java` | Generates a `span_near` positional query for Duo fields                    |
+| `specialized/AnoMoreLikeThisQuery.java` | Builds a `more_like_this` query for Ano to find similar documents          |
+| `specialized/DuoMoreLikeThisQuery.java` | Creates a `more_like_this` query for Duo to find similar documents         |
 
 ### QueryExecutionTask
 Executes a single OpenSearch query from a JSON template 
@@ -115,8 +114,14 @@ Executes a single OpenSearch query from a JSON template
 
 and reports the resulting metrics to the MetricsCollector.
 
+#### QueryPoolBuilder.class
+Constructs a weighted pool of QueryType values from a ScenarioConfig's queryMix, where
+- textual entries add a single instance
+- object entries with type and percent add the type repeated percent times for weighted selection.
+
 ### LoadRunner
 - Schedules and executes queries from a ScenarioConfig across worker threads
+- ensures duration and error handling
 - flushes metrics
 - performs graceful shutdown and cleanup.
 
@@ -125,7 +130,11 @@ and reports the resulting metrics to the MetricsCollector.
 - when the configurable batch size is reached or on flush sends batches to the `MetricsReporterClient`
 
 ### MetricsReporterClient
-Serializes metrics and finish signals to JSON and POSTs them to the configured Metrics Reporter endpoints.
+Serializes metrics data and finish signals to JSON.
+- POSTs metrics data to `/api/addMetrics` Metrics Reporter endpoint
+- POSTs finish signals to `/api/finish` Metrics Reporter endpoint
+
+---
 
 ## Metrics Reporter
 

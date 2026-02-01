@@ -70,88 +70,33 @@ You can choose between a graphical and an interactive deployment process via mak
 
 ## Graphical
 
-The source code of the UI is located in the `ui` directory.
+The source code of the UI is located in the `ui` directory and can be built with the provided bash script `start-ui.sh`:
+Or you can directly run:
+``` 
+mvn clean install -DskipTests
+mvn -f ui/pom.xml clean javafx:jlink
+cp -r ./ui/target/LoadTesterUI .
+./LoadTesterUI/bin/LoadTesterUI
+```
 
 ### Make
 
-For use on a system without a graphical interface, you may use the `Makefile`. The steps below describe how to initiate and control this process.
-
-### Interactive setup via Make
-
-First ensure that all required tools are installed. To deploy the full stack, start the interactive setup with:
+You can also use `make build` to build the container images. In the background it runs:
 
 ```
-make loadtest
+docker-compose build testdata-generator
+docker-compose build load-generator
+docker-compose build metrics-reporter
 ```
 
-The setup prompts for:
-- how many load generators should be started
-- how many test files should be uploaded to the OpenSearch instance
-- what type of test data should be generated (ANO/DUO)
-
-During this interaction, several tasks run automatically in the background:
+To clean up all created containers, volumes, and built images, run you can use `make stop` and `make clean` which runs:
 
 ```
-make clean
-make build
-make run
+docker-compose down
 ```
 
-These commands clean up the environment, build the Docker images, and start the complete system including OpenSearch, Alloy, Loki, and Grafana.
-
-## Viewing logs
-
-All container logs can be viewed with:
+and
 
 ```
-make logs
-```
-
-This attaches to the logs of every container defined in `docker-compose.yaml`.
-To view logs of a specific container, use:
-
-```
-make logs <container-name>
-```
-
-## Resource usage
-
-To display CPU and memory consumption of all running containers, use:
-
-```
-make status
-```
-
----
-
-## Available Make Commands
-
-| Make command                     | Description                                          |
-|----------------------------------|------------------------------------------------------|
-| make build                       | Builds all Docker images                             |
-| make run                         | Starts all containers                                |
-| make stop                        | Stops all containers                                 |
-| make logs                        | Shows all container logs                             |
-| make logs testdata-generator     | Show logs for the `testdata-generator` container     |
-| make logs load-generator         | Show logs for the `load-generator` container         |
-| make logs metrics-reporter       | Show logs for the `metrics-reporter` container       |
-| make logs test-target-opensearch | Show logs for the `test-target-opensearch` container |
-| make logs loki                   | Show logs for the `loki` container                   |
-| make logs alloy                  | Show logs for the `alloy` container                  |
-| make logs grafana                | Show logs for the `grafana` container                |
-| make loadtest                    | Interactive load test setup                          |
-| make status                      | Shows CPU and memory usage of running containers     |
-| make clean                       | Stops containers and removes volumes/images          |
-| make help                        | Shows this help message                              |
-
----
-
-## Convenience commands
-
-For common tasks such as building images, stopping containers, or cleaning up the environment, use:
-
-```
-make build
-make stop
-make clean
+docker-compose down --volumes --rmi local --remove-orphans
 ```

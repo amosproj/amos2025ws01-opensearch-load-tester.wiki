@@ -1,41 +1,166 @@
-# **Environment Variables**
+# UI
+
+To start load testing, you can use the UI by running the following command:
+
+```
+bash ./start-ui.sh <rebuild>
+```
+The `rebuild` flag triggers a complete rebuild of all components.
+
+Note: On the first run, the script will automatically build the UI if it hasn't been created yet before spawning the graphical interface.
+Once launched, you can configure and initiate load tests using the dashboard.
+
+<!-- TODO -->
+> screenshot of UI
+
+
+**Configuration Options**
+
+You can customize the following parameters for your load test:
+- Data Generation Type: Choose between ANO or DUO.
+- Data Strategy: Select whether to generate new data (Dynamic) or reuse previously generated data (Persistent).
+- Testdata Generation Batch Size: Configure the batch size of testdata generation.
+- Data Volume: Define the total amount of test data to be generated.
+- Load Scenario: Select the scenario to be executed by the load generator.
+- Load Generators: Set the number of concurrent generator instances to start.
+- Metrics Batch Size: Configure the batch size of metrics sent to Metrics Reporter.
+
+
+> Tip: If you select `custom-scenario.yaml` , you can visually design your own scenario using the graphical editor.
+> screenshot 
+
+**Execution and Results**
+
+Clicking the "Start Load Test" button triggers the build process for all required Docker images and launches the complete OpenSearch load-tester stack.
+You can view the results in Grafana:
+
+> URL: http://localhost:3000
+> 
+> Path: Dashboards → Load Testing → OpenSearch Load Test
+
+# Make
+
+For use on a system without a graphical interface, you may use the `Makefile`.
+The steps below describe how to initiate and control this process.
+
+First ensure that all required tools are installed. To deploy the full stack, start the interactive setup with:
+
+```
+make loadtest
+```
+
+The setup prompts for:
+- how many load generators should be started
+- how many test files should be uploaded to the OpenSearch instance
+- what type of test data should be generated (ANO/DUO)
+
+During this interaction, several tasks run automatically in the background:
+
+```
+make clean
+make build
+make run
+```
+
+These commands clean up the environment, build the Docker images, and start the complete system including OpenSearch, Alloy, Loki, and Grafana.
+
+## Viewing logs
+
+All container logs can be viewed with:
+
+```
+make logs
+```
+
+This attaches to the logs of every container defined in `docker-compose.yaml`.
+To view logs of a specific container, use:
+
+```
+make logs <container-name>
+```
+
+## Resource usage
+
+To display CPU and memory consumption of all running containers, use:
+
+```
+make status
+```
+
+---
+
+## Available Make Commands
+
+| Make command                     | Description                                          |
+|----------------------------------|------------------------------------------------------|
+| make build                       | Builds all Docker images                             |
+| make run                         | Starts all containers                                |
+| make stop                        | Stops all containers                                 |
+| make logs                        | Shows all container logs                             |
+| make logs testdata-generator     | Show logs for the `testdata-generator` container     |
+| make logs load-generator         | Show logs for the `load-generator` container         |
+| make logs metrics-reporter       | Show logs for the `metrics-reporter` container       |
+| make logs test-target-opensearch | Show logs for the `test-target-opensearch` container |
+| make logs loki                   | Show logs for the `loki` container                   |
+| make logs alloy                  | Show logs for the `alloy` container                  |
+| make logs grafana                | Show logs for the `grafana` container                |
+| make loadtest                    | Interactive load test setup                          |
+| make status                      | Shows CPU and memory usage of running containers     |
+| make clean                       | Stops containers and removes volumes/images          |
+| make help                        | Shows this help message                              |
+
+---
+
+## Convenience commands
+
+For common tasks such as building images, stopping containers, or cleaning up the environment, use:
+
+```
+make build
+make stop
+make clean
+```
+
+
+# Environment Variables
 
 This page documents all environment variables used in the OpenSearch Load Tester project.
+Following are the environment variables used in the OpenSearch Load Tester project.
 Variables are grouped by service:
 
 - TestDataGenerator
 - LoadGenerator
 - MetricsReporter
-- OpenSearch Test Target
+- OpenSearch
 
 Each variable includes its default value, description, and when it should be changed.
 
 ---
 
-## **TestDataGenerator – Environment Variables**
+## TestDataGenerator – Environment Variables
 
 These variables configure how test data is generated and preloaded into OpenSearch.
 
-**Table: TestDataGenerator Variables**
+#### Table: TestDataGenerator Variables
 
-| Variable                                                 | Default                                                                   | Description                                             | Usage                                                             |
-| -------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------- |
-| SPRING_APPLICATION_NAME                                  | testdata-generator                                                        | Name of the Spring Boot application.                    | Mainly for logs; normally not changed.                            |
-| OPENSEARCH_URL                                           | [http://test-target-opensearch:9200/](http://test-target-opensearch:9200) | URL of the OpenSearch instance to write test data into. | Change if OpenSearch runs under a different host or port.         |
-| DATA_GENERATION_MODE                                     | dynamic                                                                   | Defines how documents are created.                      | `dynamic` generates data at runtime; extendable for future modes. |
-| DATA_GENERATION_DOCUMENT_TYPE                            | ano                                                                       | Type of document to generate.                           | Use `ano` or `duo` depending on which index type you want.        |
-| DATA_GENERATION_COUNT                                    | 10                                                                        | Total number of documents to create.                    | Increase to preload larger datasets.                              |
-| LOGGING_LEVEL_ROOT                                       | ERROR                                                                     | Global logging level.                                   | Change to `INFO` or `DEBUG` when troubleshooting.                 |
-| LOGGING_LEVEL_OR_ELASTICSEARCH                           | ERROR                                                                     | Logging level for OpenSearch client.                    | Normally unchanged.                                               |
-| LOGGING_LEVEL_COM_OPENSEARCHLOADTESTER_TESTDATAGENERATOR | INFO                                                                      | Logging for TestDataGenerator package.                  | Increase to `DEBUG` for deep debugging.                           |
+| Variable                                                 | Default                                                                   | Description                                             | Usage                                                                                                                        |
+| -------------------------------------------------------- |---------------------------------------------------------------------------| ------------------------------------------------------- |------------------------------------------------------------------------------------------------------------------------------|
+| SPRING_APPLICATION_NAME                                  | testdata-generator                                                        | Name of the Spring Boot application.                    | Mainly for logs; normally not changed.                                                                                       |
+| OPENSEARCH_URL                                           | [http://test-target-opensearch:9200/](http://test-target-opensearch:9200) | URL of the OpenSearch instance to write test data into. | Change if OpenSearch runs under a different host or port.                                                                    |
+| DATA_GENERATION_MODE                                     | DYNAMIC                                                                   | Defines how documents are created.                      | `DYNAMIC` generates data at runtime <br> `PERSISTENT`(experimental) stores generated data and loads the same data afterwards |
+| DATA_GENERATION_DOCUMENT_TYPE                            | ANO                                                                       | Type of document to generate.                           | Use `ano` or `duo` depending on which index type you want.                                                                   |
+| DATA_GENERATION_COUNT                                    | 10                                                                        | Total number of documents to create.                    | Increase to preload larger datasets.                                                                                         |
+| LOGGING_LEVEL_ROOT                                       | ERROR                                                                     | Global logging level.                                   | Change to `INFO` or `DEBUG` when troubleshooting.                                                                            |
+| LOGGING_LEVEL_OR_ELASTICSEARCH                           | ERROR                                                                     | Logging level for OpenSearch client.                    | Normally unchanged.                                                                                                          |
+| LOGGING_LEVEL_COM_OPENSEARCHLOADTESTER_TESTDATAGENERATOR | INFO                                                                      | Logging for TestDataGenerator package.                  | Increase to `DEBUG` for deep debugging.                                                                                      |
 
 ---
 
-## **LoadGenerator – Environment Variables**
+## LoadGenerator – Environment Variables
 
 These variables define how queries are executed and how performance metrics are sent to the MetricsReporter.
 
-**Table: LoadGenerator Variables**
+**Table: LoadGenerator Variables** (application properties)
 
 | Variable                                                                      | Default                                                                   | Description                                                   | Usage                                                |
 |-------------------------------------------------------------------------------|---------------------------------------------------------------------------|---------------------------------------------------------------|------------------------------------------------------|
@@ -48,7 +173,7 @@ These variables define how queries are executed and how performance metrics are 
 
 ---
 
-## **MetricsReporter – Environment Variables**
+## MetricsReporter – Environment Variables
 
 These variables control how metrics are aggregated and exposed.
 
@@ -67,7 +192,7 @@ These variables control how metrics are aggregated and exposed.
 | LOGGING_LEVEL_ORG_ELASTICSEARCH                        | ERROR            | Logging for Elasticsearch/OpenSearch client. | Usually unchanged.                     |
 | LOGGING_LEVEL_COM_OPENSEARCHLOADTESTER_METRICSREPORTER | INFO             | Logging for Metrics Reporter package.        | Increase to DEBUG for troubleshooting. |
 
-### **OpenSearch Test Target – Environment Variables**
+### OpenSearch – Environment Variables
 
 These variables configure the embedded OpenSearch test cluster.
 
@@ -81,23 +206,22 @@ These variables configure the embedded OpenSearch test cluster.
 
 ---
 
-### **Common Logging Variables**
+### Common Logging Variables
 
 The following variables may be used across multiple services:
 
-| Variable                     | Description                             |
-| ---------------------------- | --------------------------------------- |
-| LOGGING_LVL_ROOT             | Overrides global logging level.         |
-| LOGGING_LVL_ELASTIC          | Controls all OpenSearch client logging. |
-| LOGGING_LVL_TESTDATA_GEN     | Logging level for TestDataGenerator.    |
-| LOGGING_LVL_LOAD_GEN         | Logging level for LoadGenerator.        |
-| LOGGING_LVL_METRICS_REPORTER | Logging level for MetricsReporter.      |
+| Variable                     | Description                          |
+|------------------------------|--------------------------------------|
+| LOGGING_LVL_TESTDATA_GEN     | Logging level for TestDataGenerator. |
+| LOGGING_LVL_LOAD_GEN         | Logging level for LoadGenerator.     |
+| LOGGING_LVL_METRICS_REPORTER | Logging level for MetricsReporter.   |
+| GRAFANA_LOGGING_LEVEL        | Logging level for Grafana.           |
 
 These allow centralized configuration via a `.env` file.
 
 ---
 
-### **How to Override Environment Variables**
+### How to Override Environment Variables
 
 **Using a `.env` file**
 
@@ -210,15 +334,15 @@ This table explains each component of the scenario YAML.
 
 Scenario Metadata
 
-|                        Field |                Example | Allowed Values / Options                                                                                | Explanation                                                                                      |
-|-----------------------------:|-----------------------:| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-|                        `name` |     `ano-low-scenario` | Any text (string)                                                                                       | Human‑readable scenario identifier.                                                              |
-|              `document_type` |                  `ANO` | `ANO`, `DUO`                                                                                                          | Specifies which dataset/index the scenario targets. Must match what the TestDataGenerator created.     |
+|                        Field |                 Example | Allowed Values / Options                                                                                | Explanation                                                                                      |
+|-----------------------------:|------------------------:| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+|                        `name` | `ano-low-scenario.yaml` | Any text (string)                                                                                       | Human‑readable scenario identifier.                                                              |
+|              `document_type` |                   `ANO` | `ANO`, `DUO`                                                                                                          | Specifies which dataset/index the scenario targets. Must match what the TestDataGenerator created.     |
 | `schedule_schedule_duration` |                 `PT10S` | ISO-8601 durations:<br>• `PT10S` (10s)<br>• `PT30S` (30s)<br>• `PT1M` (1 min)<br>• `PT5M` (5 min)<br>• `PT30M`, `PT1H` | Total duration of the load test.                                                                       |
-|         `queries_per_second` |                  `200` | Any positive integer                                                                                    | Target QPS the generator tries to maintain.                                                      |
-|     `query_response_timeout` |                `PT60S` | ISO‑8601 duration                                                                                        | Per‑request client timeout.                                                                      |
-|             `enable_warm_up` |                 `true` | `true` \| `false`                                                                                       | Enable a warm‑up phase before the main run.                                                      |
-|                  `query_mix` |            see example | List of entries: either a string type or object `{ type: <NAME>, percent: <INT> }`. Percent sum to 100 | Weighted query selection; `percent` controls relative frequency of each `type`.                 |
+|         `queries_per_second` |                   `200` | Any positive integer                                                                                    | Target QPS the generator tries to maintain.                                                      |
+|     `query_response_timeout` |                 `PT60S` | ISO‑8601 duration                                                                                        | Per‑request client timeout.                                                                      |
+|             `enable_warm_up` |                  `true` | `true` \| `false`                                                                                       | Enable a warm‑up phase before the main run.                                                      |
+|                  `query_mix` |             see example | List of entries: either a string type or object `{ type: <NAME>, percent: <INT> }`. Percent sum to 100 | Weighted query selection; `percent` controls relative frequency of each `type`.                 |
 
 
 The `parameters` section depends on the selected query type.
