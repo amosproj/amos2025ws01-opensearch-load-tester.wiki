@@ -18,10 +18,11 @@ Once launched, you can configure and initiate load tests using the dashboard.
 
 You can customize the following parameters for your load test:
 - Data Generation Type: Choose between ANO or DUO.
+- Load Scenario: Select the scenario to be executed by the load generator.
+- Load Scenario: Select the scenario to be executed by the load generator.
 - Data Strategy: Select whether to generate new data (Dynamic) or reuse previously generated data (Persistent).
 - Testdata Generation Batch Size: Configure the batch size of testdata generation.
 - Data Volume: Define the total amount of test data to be generated.
-- Load Scenario: Select the scenario to be executed by the load generator.
 - Load Generators: Set the number of concurrent generator instances to start.
 - Metrics Batch Size: Configure the batch size of metrics sent to Metrics Reporter.
 
