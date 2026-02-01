@@ -38,6 +38,9 @@ You can view the results in Grafana:
 > 
 > Path: Dashboards → Load Testing → OpenSearch Load Test
 
+<img width="1479" height="931" alt="image" src="https://github.com/user-attachments/assets/9a11ad2a-aeb5-46a1-a9b6-fadef5ecf0e7" />
+
+
 # Make
 
 For use on a system without a graphical interface, you may use the `Makefile`.
