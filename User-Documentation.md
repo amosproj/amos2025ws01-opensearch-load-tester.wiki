@@ -193,6 +193,12 @@ These variables control how metrics are aggregated and exposed.
 | LOGGING_LEVEL_ROOT                                     | ERROR                     | Global logging level.                       | Set to INFO/DEBUG when debugging.      |
 | LOGGING_LEVEL_COM_OPENSEARCHLOADTESTER_METRICSREPORTER | INFO                      | Logging for Metrics Reporter package.       | Increase to DEBUG for troubleshooting. |
 
+**Report output location and cleanup**
+
+- Local runs (default `application.properties`): output directory is `../reports` relative to the metrics-reporter module.
+- Docker compose: `REPORT_OUTPUT_DIRECTORY` defaults to `./reports` inside the container and is backed by the named volume `reports`.
+- On startup, the Metrics Reporter deletes existing report files (`tmp_query_results.ndjson`, `query_results.json`, `statistics.json`) in the output directory before starting a new run.
+
 ### OpenSearch – Environment Variables
 
 These variables configure the embedded OpenSearch test cluster.

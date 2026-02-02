@@ -185,7 +185,7 @@ Constructs a weighted pool of QueryType values from a ScenarioConfig's queryMix,
 
 Serializes metrics data and finish signals to JSON.
 
-- POSTs metrics data to `/api/addMetrics` Metrics Reporter endpoint
+- POSTs metrics data to `/api/metrics` Metrics Reporter endpoint
 - POSTs finish signals to `/api/finish` Metrics Reporter endpoint
 
 ---
@@ -231,7 +231,20 @@ Design overview of the Metrics Reporter service that collects load-test metrics,
 
 **Synchronization endpoints (`/api/load-test`):**
 - `POST /api/load-test/ready/{loadGeneratorId}`: Marks a generator as ready. Idempotent.
-- `GET /api/load-test/status`: Returns synchronization status (expectedCount, readyCount, isStartAllowed, plannedStartTimeMillis).
+- `GET /api/load-test/status`: Returns synchronization status (expectedLoadGenerators, readyLoadGenerators, isStartAllowed, plannedStartTimeMillis).
+
+**Payload schemas (JSON):**
+- `POST /api/metrics` body: array of `MetricsDto`
+  - `loadGeneratorId` (string, required, not blank)
+  - `queryType` (string, required, not blank)
+  - `requestDurationMillis` (number, required, >= 0)
+  - `queryDurationMillis` (number, optional, >= 0)
+  - `totalHits` (number, optional, >= 0)
+  - `httpStatusCode` (number, required, 100-599)
+- `POST /api/finish` body: `FinishLoadTestDto`
+  - `loadGeneratorId` (string, required, not blank)
+  - `success` (boolean, required)
+  - `errorMessage` (string, optional)
 
 ### Report formats
 
@@ -242,7 +255,7 @@ Design overview of the Metrics Reporter service that collects load-test metrics,
 ### Configuration (application.properties)
 
 - `load.generator.replicas`: Expected replica count (default 1).
-- `report.output.directory`: Output directory (default `./reports`).
+- `report.output.directory`: Output directory (default `../reports` in metrics-reporter `application.properties`, often overridden in Docker).
 - `report.ndjson.filename`: Temporary NDJSON file.
 - `report.resultsjson.filename`: Final query results JSON file.
 - `report.stats.filename`: Statistics JSON file.
@@ -254,6 +267,11 @@ Design overview of the Metrics Reporter service that collects load-test metrics,
 - Rejects empty payloads or inconsistent loadGeneratorId with HTTP 400.
 - HTTP status codes >= 400 are counted as errors.
 - Returns HTTP 409 if metrics are submitted after finalization.
+
+### Startup behavior
+
+- On application startup, the reporter initializes the output directory and deletes any existing report files
+  (`tmp_query_results.ndjson`, `query_results.json`, `statistics.json`) before starting a new run.
 
 ### Shutdown behavior
 
