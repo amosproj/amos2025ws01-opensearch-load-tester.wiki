@@ -26,21 +26,99 @@ Implements a `CommandLineRunner` that executes the following steps at applicatio
 3. Bulk-index all generated documents into the target OpenSearch in a single request.
 4. Refresh the index to ensure that the documents are immediately visible.
 
-#### DataGenerator
+#### Data Generation Service
+*(Implementation: `DataGenerationService`)*
 
-Creates test documents with randomized values for the target OpenSearch instance.
+The **Data Generation Service** is the central orchestration and control component of the Test Data Generator. It manages the end-to-end workflow of generating test documents and indexing them into OpenSearch, without creating document content itself or directly interacting with the OpenSearch client.
 
-- `DynamicDataGenerator`: Generates randomized documents without persisting them locally.
-- `PersistentDataGenerator`: Generates and stores randomized documents locally (default output: /data/testdata.json).\
-  On subsequent executions, the generator reuses the existing file unless it is manually removed.
+##### Configuration-driven behavior
 
-#### FileStorageService
+The service interprets `DataGenerationProperties` to control its execution flow based on:
+
+- `mode` (`DYNAMIC | PERSISTENT`)
+- `count` (number of documents to generate)
+- `batchSize` (size of indexing batches)
+- `documentType` (e.g. `ANO`, `DUO`)
+
+##### Workflow orchestration
+
+- **Entry point**:  
+  `generateAndIndexTestData(indexName)` logs start and completion and branches based on the configured mode.
+
+- **Dynamic mode**:  
+  Documents are generated in batches (`generateData(documentType, currentBatchSize)`) and immediately indexed via  
+  `openSearchDao.bulkIndexDocuments(...)`.  
+  Progress is logged as `generatedDocs / totalCount`.
+
+- **Persistent mode**:  
+  A complete dataset is loaded or generated once via the **Document Generator** and then indexed in batches using `subList(...)`.
+
+##### Resilience against OpenSearch backpressure (HTTP 413 / 429)
+
+If `OpenSearchDao` throws an `OpenSearchDataAccessException` caused by a `ResponseException`:
+
+- For **413 (Payload Too Large)** or **429 (Too Many Requests)**, the batch size is dynamically reduced (`batchSize / 2`) and the operation is retried after a short delay (`RETRY_DELAY_MS`).
+- If the batch size can no longer be reduced, the exception is escalated.
+
+##### Division of responsibilities
+
+- Document creation is delegated to the **Document Generator** (`DataGenerator`).
+- All OpenSearch communication is delegated to the **OpenSearch DAO** (`OpenSearchDao`).
+
+#### Document Generator
+*(Implementation: `DataGenerator`, `DynamicDataGenerator`, `PersistentDataGenerator`)*
+
+The **Document Generator** is responsible for creating synthetic test documents. It encapsulates all data generation logic and is fully independent of indexing, batching, or persistence concerns.
+
+##### Public API (`DataGenerator`)
+
+Unified interface:
+
+```java
+List<Document> generateData(DocumentType documentType, int count);
+```
+This interface allows the Data Generation Service to generate data without depending on a concrete implementation.
+
+##### DynamicDataGenerator
+
+- Generates random documents entirely in memory.
+- Dispatches generation based on `DocumentType`:
+    - `ANO` → `AnoDocument.random()`
+    - `DUO` → `DuoDocument.random()`
+- Throws `IllegalArgumentException` for unsupported document types.
+
+##### PersistentDataGenerator
+
+- Enables reuse of identical datasets across multiple executions.
+- First attempts to load existing data from `FileStorageService`  
+  (e.g. `load(AnoDocument.class)`).
+- If no data is available, new documents are generated via `DynamicDataGenerator`,
+  persisted using `storageService.save(...)`, and then returned.
+
+The decision **“load existing data vs. generate new data”** is handled entirely within the generator (`PersistentDataGenerator`).  
+The Data Generation Service only decides **how** the data is indexed (streaming batches vs. dataset batching).
+
+#### File Storage
+*(Implementation: `FileStorageService`)*
+
+File Storage provides the persistence layer for document collections in persistent generation mode. It encapsulates file system access and JSON serialization so that other components remain storage-agnostic.
+
+**Technology & format**
+- JSON serialization using Jackson `ObjectMapper`
+- `JavaTimeModule` enabled for Java Time types
+- ISO-formatted date output (timestamps disabled)
+
+**Save behavior**
+- Creates required directories and the target file if they do not exist.
+- Writes the complete `List<Document>` to disk as JSON.
+- I/O errors are propagated as `FileStorageException`.
+
+**Load behavior**
+- If the file does not exist, returns an empty list.
+- Otherwise, deserializes the file into `List<targetClass>` using a Jackson `CollectionType`.
+- Returns a defensive copy (`new ArrayList<>(...)`) to avoid unintended side effects.
 
 Saves and loads test documents provided by the `PersistentDataGenerator`.
-
-#### OpenSearchDataService
-
-Provides operations for creating OpenSearch indices and performing bulk indexing of documents.
 
 ## Load Generator
 
