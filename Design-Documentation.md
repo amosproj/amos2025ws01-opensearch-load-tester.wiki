@@ -192,66 +192,76 @@ Serializes metrics data and finish signals to JSON.
 
 ## Metrics Reporter
 
-Design overview of the Metrics Reporter service that collects load-test metrics, aggregates them, and exports JSON/CSV
-reports.
+Design overview of the Metrics Reporter service that collects load-test metrics, aggregates them, and exports JSON reports.
 
 ### Purpose and scope
 
 - Accept metrics from one or more load-generator replicas.
-- Aggregate per-query results into a unified test-run report.
-- Persist reports to disk (JSON + CSV) with minimal processing overhead.
+- Coordinate synchronized start across all load generators.
+- Stream metrics to disk immediately (memory-efficient).
+- Aggregate statistics and generate final reports.
 
 ### Data flow
 
-1. Load generators POST metrics to `/api/addMetrics`.
-2. Metrics are stored in a thread-safe map keyed by `loadGeneratorInstance`; the service counts received replicas.
-3. When `load.generator.replicas` is reached, JSON/CSV export is triggered and a summary path is returned.
-4. `ReportService` parses raw JSON responses, derives stats (avg/min/max for roundtrip and OpenSearch `took`), counts
-   errors, and writes reports to `report.output.directory`.
+1. Load generators signal readiness via `POST /api/load-test/ready/{id}`.
+2. Once all expected generators are ready, `GET /api/load-test/status` returns `isStartAllowed=true` with a planned start time.
+3. Load generators POST metrics batches to `/api/metrics` during the test.
+4. Metrics are immediately streamed to NDJSON file and statistics are accumulated in-memory.
+5. Each generator calls `POST /api/finish` when done; once all have finished, final reports are generated.
+6. The application shuts down gracefully after sending the response.
 
-### The Metrics Reporter consists of the following core code components:
+### Core code components
 
-- `MetricsReporterApplication` (`metrics-reporter/.../MetricsReporterApplication.java`): Spring Boot entrypoint.
-- `ReportController` (`.../controller/ReportController.java`): REST API (`/api/addMetrics`, `/api/health`); holds
-  thread-safe storage and triggers report generation once all replicas report.
-- `Metrics` (`.../dto/Metrics.java`): In-memory DTO for one load generator’s batched metrics (aligned arrays of
-  requestType/roundtrip/jsonResponse).
-- `QueryResult` (`.../dto/QueryResult.java`): Per-query record with derived fields (roundtrip, opensearch took, hits,
-  error flag).
-- `TestRunReport` (`.../dto/TestRunReport.java`): Aggregate report containing statistics, totals, instances, and all
-  `QueryResult` entries.
-- `ReportService` (`.../service/ReportService.java`): Converts `Metrics` → `QueryResult`, calculates statistics, appends
-  to JSON/CSV, manages report paths and initialization.
+- `MetricsReporterApplication`: Spring Boot entrypoint.
+- `ReportController` (`.../controller/ReportController.java`): REST API for metrics submission and finalization (`/api/metrics`, `/api/finish`, `/api/health`).
+- `LoadTestStartSyncController` (`.../controller/LoadTestStartSyncController.java`): REST API for synchronized start (`/api/load-test/ready/{id}`, `/api/load-test/status`).
+- `ReportService` (`.../service/ReportService.java`): Handles streaming persistence to NDJSON, report finalization, and file I/O.
+- `LoadTestStartSyncService` (`.../service/LoadTestStartSyncService.java`): Tracks generator readiness and calculates planned start time.
+- `StatsAccumulator` (`.../service/StatsAccumulator.java`): Accumulates min/max/avg statistics in-memory during the test.
+- `StatisticsDto` (`.../dto/StatisticsDto.java`): DTO for aggregated statistics output.
+- `MetricsDto` (`common-core`): DTO for individual query results with Jakarta Bean Validation.
+- `ShutdownAfterResponseInterceptor` (`.../config/ShutdownAfterResponseInterceptor.java`): Initiates graceful shutdown after HTTP response completion.
 
 ### API contract
 
-- `POST /api/addMetrics`: expects aligned arrays; validates presence of `requestType`, `roundtripMilSec`,
-  `jsonResponse`, `loadGeneratorInstance`. On completion of expected replicas, returns paths to generated reports. Uses
-  synchronized handler and `ConcurrentHashMap` + `AtomicInteger` for safety.
-- `GET /api/health`: simple liveness check.
+**Metrics endpoints (`/api`):**
+- `POST /api/metrics`: Receives a list of `MetricsDto` objects. Streams to NDJSON and updates in-memory statistics. Returns HTTP 409 if called after finalization.
+- `POST /api/finish`: Signals load generator completion. Triggers report generation when all expected generators have finished.
+- `GET /api/health`: Simple liveness check.
+
+**Synchronization endpoints (`/api/load-test`):**
+- `POST /api/load-test/ready/{loadGeneratorId}`: Marks a generator as ready. Idempotent.
+- `GET /api/load-test/status`: Returns synchronization status (expectedCount, readyCount, isStartAllowed, plannedStartTimeMillis).
 
 ### Report formats
 
-- JSON (`report.json.filename`): pretty-printed, contains statistics (avg/min/max), totals, load-generator instances,
-  and full query results.
-- CSV (`report.csv.filename`): per-query rows (instance, request type, roundtrip, OpenSearch took, hits count, hasError,
-  raw response).
+- **NDJSON** (`tmp_query_results.ndjson`): Newline-delimited JSON for streaming writes during the test.
+- **JSON** (`query_results.json`): Full JSON array of all query results, converted from NDJSON after finalization.
+- **Statistics** (`statistics.json`): Aggregated statistics including min/max/avg for request and query durations, total queries, total errors, and load generator instances.
 
 ### Configuration (application.properties)
 
-- `load.generator.replicas`: expected replica count before export (default 1).
-- `report.output.directory`: default `./reports`.
-- `report.json.filename`, `report.csv.filename`.
-- `report.export.json.enabled`, `report.export.csv.enabled`.
+- `load.generator.replicas`: Expected replica count (default 1).
+- `report.output.directory`: Output directory (default `./reports`).
+- `report.ndjson.filename`: Temporary NDJSON file.
+- `report.resultsjson.filename`: Final query results JSON file.
+- `report.stats.filename`: Statistics JSON file.
 - Logging: `logging.level.com.opensearchloadtester.metricsreporter`.
 
 ### Error handling and validation
 
-- Rejects missing required fields with HTTP 400.
-- Marks queries as errors if response contains `error` or JSON parsing fails.
-- Unknown fields are ignored; metrics arrays must stay aligned to avoid partial data.
+- Uses Jakarta Bean Validation on `MetricsDto` (validates loadGeneratorId, queryType, httpStatusCode range 100-599, non-negative durations).
+- Rejects empty payloads or inconsistent loadGeneratorId with HTTP 400.
+- HTTP status codes >= 400 are counted as errors.
+- Returns HTTP 409 if metrics are submitted after finalization.
+
+### Shutdown behavior
+
+Exit codes indicate outcome:
+- `0`: Successful completion.
+- `1`: Internal reporter error.
+- `2`: Load generator reported failure.
 
 ### Extensibility notes
 
-- To add new derived metrics, extend `QueryResult` and `TestRunReport.Statistics`, then update
-  `ReportService.calculateStatistics`.
+- To add new statistics, extend `StatsAccumulator` and `StatisticsDto`, then update `ReportService.finalizeReports()`.

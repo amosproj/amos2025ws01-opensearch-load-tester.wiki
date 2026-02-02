@@ -182,18 +182,16 @@ These variables control how metrics are aggregated and exposed.
 
 **Table: MetricsReporter Variables**
 
-| Variable                                               | Default          | Description                                  | Usage                                  |
-| ------------------------------------------------------ | ---------------- | -------------------------------------------- | -------------------------------------- |
-| SPRING_APPLICATION_NAME                                | metrics-reporter | Application name.                            | For logs/dashboards.                   |
-| LOAD_GENERATOR_REPLICAS                                | 1                | Expected number of load-generator replicas.  | Bump when scaling out generators.      |
-| REPORT_OUTPUT_DIRECTORY                                | ./reports        | Directory where reports are written.         | Point to persistent storage if needed. |
-| REPORT_JSON_FILENAME                                   | report.json      | JSON report filename.                        | Change to avoid collisions per run.    |
-| REPORT_CSV_FILENAME                                    | report.csv       | CSV report filename.                         | Change to avoid collisions per run.    |
-| REPORT_EXPORT_JSON_ENABLED                             | true             | Toggle JSON export.                          | Set false to skip JSON.                |
-| REPORT_EXPORT_CSV_ENABLED                              | true             | Toggle CSV export.                           | Set false to skip CSV.                 |
-| LOGGING_LEVEL_ROOT                                     | ERROR            | Global logging level.                        | Set to INFO/DEBUG when debugging.      |
-| LOGGING_LEVEL_ORG_ELASTICSEARCH                        | ERROR            | Logging for Elasticsearch/OpenSearch client. | Usually unchanged.                     |
-| LOGGING_LEVEL_COM_OPENSEARCHLOADTESTER_METRICSREPORTER | INFO             | Logging for Metrics Reporter package.        | Increase to DEBUG for troubleshooting. |
+| Variable                                               | Default                   | Description                                 | Usage                                  |
+| ------------------------------------------------------ | ------------------------- | ------------------------------------------- | -------------------------------------- |
+| SPRING_APPLICATION_NAME                                | metrics-reporter          | Application name.                           | For logs/dashboards.                   |
+| LOAD_GENERATOR_REPLICAS                                | 1                         | Expected number of load-generator replicas. | Bump when scaling out generators.      |
+| REPORT_OUTPUT_DIRECTORY                                | ./reports                 | Directory where reports are written.        | Point to persistent storage if needed. |
+| REPORT_NDJSON_FILENAME                                 | tmp_query_results.ndjson  | Temporary NDJSON file for streaming writes. | Usually unchanged.                     |
+| REPORT_RESULTSJSON_FILENAME                            | query_results.json        | Final JSON array of all query results.      | Change to avoid collisions per run.    |
+| REPORT_STATS_FILENAME                                  | statistics.json           | Aggregated statistics JSON file.            | Change to avoid collisions per run.    |
+| LOGGING_LEVEL_ROOT                                     | ERROR                     | Global logging level.                       | Set to INFO/DEBUG when debugging.      |
+| LOGGING_LEVEL_COM_OPENSEARCHLOADTESTER_METRICSREPORTER | INFO                      | Logging for Metrics Reporter package.       | Increase to DEBUG for troubleshooting. |
 
 ### OpenSearch – Environment Variables
 
