@@ -283,3 +283,21 @@ Exit codes indicate outcome:
 ### Extensibility notes
 
 - To add new statistics, extend `StatsAccumulator` and `StatisticsDto`, then update `ReportService.finalizeReports()`.
+
+# Common Core Library
+
+The **common** module contains shared, framework-agnostic building blocks used by all OpenSearch Load Tester components
+(Test Data Generator, Load Generator, Metrics Reporter, and UI).
+
+## What belongs here
+- **DTOs** used for inter-service communication (REST payloads, events).
+- **Small utilities** that enforce consistent formatting or conventions across modules.
+
+## Contents
+- `com.opensearchloadtester.common.dto`
+    - `MetricsDto`: per-request metric event emitted by a load generator.
+    - `LoadTestStartSyncStatusDto`: readiness and start coordination state for distributed tests.
+    - `FinishLoadTestDto`: end-of-run status message sent by a load generator.
+- `com.opensearchloadtester.common.utils`
+    - `TimeFormatter`: UTC and ISO date formatting helpers.
+
