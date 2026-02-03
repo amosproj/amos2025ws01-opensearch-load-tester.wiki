@@ -55,30 +55,134 @@ generates test data and refreshes the index for immediate visibility.
 
 image
 
-### TestDataInitializer
+### Data Generation Initializer
 
-Implements a `CommandLineRunner` that executes the following steps at application startup:
+The **Data Generation Initializer** is the startup entry point of the Test Data Generator application. It is responsible for triggering and orchestrating the complete test data preparation process when the service starts.
 
-1. Create the target index in OpenSearch.
-2. Generate a provided number of test documents (batch-wise).
-3. Bulk-index all generated documents into the target OpenSearch in a single request.
-4. Refresh the index to ensure that the documents are immediately visible.
+#### Configuration-driven behavior
 
-### DataGenerator
+The initializer relies on `DataGenerationProperties` to determine:
 
-Creates test documents with randomized values for the target OpenSearch instance.
+- `documentType` (e.g. `ANO`, `DUO`)
+- `mode` (`DYNAMIC | PERSISTENT`)
 
-- `DynamicDataGenerator`: Generates randomized documents without persisting them locally.
-- `PersistentDataGenerator`: Generates and stores randomized documents locally (default output: /data/testdata.json).\
-  On subsequent executions, the generator reuses the existing file unless it is manually removed.
+Based on these properties, it selects the appropriate index definition and initiates the data generation workflow.
 
-### FileStorageService
+#### Startup workflow
 
-Saves and loads test documents provided by the `PersistentDataGenerator`.
+- **Index selection**:
+  Chooses the index model based on `documentType`:
+    - `ANO` → `AnoIndex`
+    - `DUO` → `DuoIndex`
 
-### OpenSearchDataService
+- **Index creation**:
+  Calls `openSearchDao.createIndex(...)` with the index name, settings, and mappings.
 
-Provides operations for creating OpenSearch indices and performing bulk indexing of documents.
+- **Data generation & indexing**:
+  Delegates the complete generation and indexing process to
+  `DataGenerationService.generateAndIndexTestData(indexName)`.
+
+- **Index refresh**:
+  Ensures all indexed documents are immediately searchable by calling
+  `openSearchDao.refreshIndex(indexName)`.
+
+#### Division of responsibilities
+
+- Index lifecycle operations are delegated to **OpenSearch DAO**.
+- Data generation and batching logic are delegated to **Data Generation Service**.
+
+The initializer acts as a thin, deterministic startup coordinator.
+
+### Data Generation Service
+
+The **Data Generation Service** is the central orchestration and control component of the Test Data Generator. It manages the end-to-end workflow of generating test documents and indexing them into OpenSearch, without creating document content itself or directly interacting with the OpenSearch client.
+The service interprets `DataGenerationProperties` to control its execution flow.
+
+#### Workflow orchestration
+
+- **Entry point**:
+  `generateAndIndexTestData(indexName)` logs start and completion and branches based on the configured mode.
+
+- **Dynamic mode**:
+  Documents are generated in batches (`generateData(documentType, currentBatchSize)`) and immediately indexed via
+  `openSearchDao.bulkIndexDocuments(...)`.
+  Progress is logged as `generatedDocs / totalCount`.
+
+- **Persistent mode**:
+  A complete dataset is loaded or generated once via the **Document Generator** and then indexed in batches.
+
+#### Resilience against OpenSearch backpressure (HTTP 413 / 429)
+
+If `OpenSearchDao` throws an `OpenSearchDataAccessException` caused by a `ResponseException`:
+
+- For **413 (Payload Too Large)** or **429 (Too Many Requests)**, the batch size is dynamically reduced (`batchSize / 2`) and the operation is retried after a short delay.
+- If the batch size can no longer be reduced, the exception is escalated.
+
+#### Division of responsibilities
+
+- Document creation is delegated to the **Document Generator** (`DataGenerator`).
+- All OpenSearch communication is delegated to the **OpenSearch DAO** (`OpenSearchDao`).
+
+### Document Generator
+
+The **Document Generator** is responsible for creating synthetic test documents. It encapsulates all data generation logic and is fully independent of indexing, batching, or persistence concerns.
+
+#### Public API (`DataGenerator`)
+
+This interface allows the Data Generation Service to generate data without depending on a concrete implementation.
+
+#### DynamicDataGenerator
+
+- Generates random documents entirely in memory.
+- Dispatches generation based on `DocumentType`:
+    - `ANO` → `AnoDocument.random()`
+    - `DUO` → `DuoDocument.random()`
+    - 
+#### PersistentDataGenerator (Beta Version)
+
+- Enables reuse of identical datasets across multiple executions.
+- First attempts to load existing data from `FileStorageService`.
+- If no data is available, new documents are generated via `DynamicDataGenerator`,
+  persisted, and then returned.
+
+### File Storage
+
+File Storage provides the persistence layer for document collections in persistent generation mode. It encapsulates file system access and JSON serialization so that other components remain storage-agnostic.
+
+**Save behavior**
+- Creates required directories and the target file if they do not exist.
+- Writes the complete `List<Document>` to disk as JSON.
+- I/O errors are propagated as `FileStorageException`.
+
+**Load behavior**
+- If the file does not exist, returns an empty list.
+- Otherwise, deserializes the file into `List<targetClass>` using a Jackson `CollectionType`.
+- Returns a defensive copy (`new ArrayList<>(...)`) to avoid unintended side effects.
+
+### OpenSearch DAO
+
+The **OpenSearch DAO** encapsulates all interactions with OpenSearch and serves as the dedicated data access layer of the Test Data Generator.
+The DAO provides a clean, high-level abstraction for OpenSearch operations, shielding higher layers from the OpenSearch Java client API and transport details.
+
+- **Index existence check**
+    - Uses the OpenSearch Indices API to verify whether an index already exists.
+
+- **Index creation**
+    - Creates an index only if it does not exist.
+    - Supports optional index settings and mappings.
+    - Uses OpenSearch defaults when settings or mappings are omitted.
+
+- **Bulk document indexing**
+    - Converts document collections into OpenSearch `BulkOperation`s.
+    - Executes bulk indexing using the Bulk API.
+    - Detects partial failures and aggregates error details.
+
+- **Index refresh**
+    - Forces a refresh to make newly indexed documents searchable immediately.
+
+#### OpenSearch Client
+
+The **OpenSearch Client** component creates and provides the OpenSearch Java client that allows the Test Data Generator to communicate with an OpenSearch cluster. It reads the OpenSearch endpoint from the application configuration, sets up the connection, and exposes the client as a Spring bean so it can be reused by other components, mainly the OpenSearch DAO.
 
 ---
 
