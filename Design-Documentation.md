@@ -17,14 +17,48 @@ All three components, along with the OpenSearch test target, are orchestrated an
 
 The Test Data Generator consists of the following core code components:
 
-#### TestDataInitializer
+#### Data Generation Initializer
+*(Implementation: `TestdataInitializer`)*
 
-Implements a `CommandLineRunner` that executes the following steps at application startup:
+The **Data Generation Initializer** is the startup entry point of the Test Data Generator application. It is responsible for triggering and orchestrating the complete test data preparation process when the service starts.
 
-1. Create the target index in OpenSearch.
-2. Generate a provided number of test documents.
-3. Bulk-index all generated documents into the target OpenSearch in a single request.
-4. Refresh the index to ensure that the documents are immediately visible.
+##### Startup responsibility
+
+The initializer implements `CommandLineRunner` and is executed automatically during application startup. Its sole responsibility is **orchestration**; it does not generate documents itself and does not directly interact with the OpenSearch client.
+
+##### Configuration-driven behavior
+
+The initializer relies on `DataGenerationProperties` to determine:
+
+- `documentType` (e.g. `ANO`, `DUO`)
+- `mode` (`DYNAMIC | PERSISTENT`)
+
+Based on these properties, it selects the appropriate index definition and initiates the data generation workflow.
+
+##### Startup workflow
+
+- **Index selection**:  
+  Chooses the index model based on `documentType`:
+    - `ANO` → `AnoIndex`
+    - `DUO` → `DuoIndex`
+
+- **Index creation**:  
+  Calls `openSearchDao.createIndex(...)` with the index name, settings, and mappings.
+
+- **Data generation & indexing**:  
+  Delegates the complete generation and indexing process to  
+  `DataGenerationService.generateAndIndexTestData(indexName)`.
+
+- **Index refresh**:  
+  Ensures all indexed documents are immediately searchable by calling  
+  `openSearchDao.refreshIndex(indexName)`.
+
+##### Division of responsibilities
+
+- Index lifecycle operations are delegated to **OpenSearch DAO**.
+- Data generation and batching logic are delegated to **Data Generation Service**.
+
+The initializer acts as a thin, deterministic startup coordinator.
 
 #### Data Generation Service
 *(Implementation: `DataGenerationService`)*
@@ -119,6 +153,53 @@ File Storage provides the persistence layer for document collections in persiste
 - Returns a defensive copy (`new ArrayList<>(...)`) to avoid unintended side effects.
 
 Saves and loads test documents provided by the `PersistentDataGenerator`.
+
+#### OpenSearch DAO
+*(Implementation: `OpenSearchDao`)*
+
+The **OpenSearch DAO** encapsulates all interactions with OpenSearch and serves as the dedicated data access layer of the Test Data Generator.
+
+##### Responsibility
+
+The DAO provides a clean, high-level abstraction for OpenSearch operations, shielding higher layers from the OpenSearch Java client API and transport details.
+
+##### Provided operations
+
+- **Index existence check**
+    - Uses the OpenSearch Indices API to verify whether an index already exists.
+
+- **Index creation**
+    - Creates an index only if it does not exist.
+    - Supports optional index settings and mappings.
+    - Uses OpenSearch defaults when settings or mappings are omitted.
+
+- **Bulk document indexing**
+    - Converts document collections into OpenSearch `BulkOperation`s.
+    - Executes bulk indexing using the Bulk API.
+    - Detects partial failures and aggregates error details.
+
+- **Index refresh**
+    - Forces a refresh to make newly indexed documents searchable immediately.
+
+##### Error handling
+
+All unexpected OpenSearch-related errors are wrapped in a custom
+`OpenSearchDataAccessException`.
+
+This ensures:
+- Consistent error propagation
+- Clear separation between infrastructure failures and business logic
+
+##### Division of responsibilities
+
+- The DAO **does not** generate documents.
+- The DAO **does not** manage batching or retries.
+- The DAO strictly performs OpenSearch operations requested by higher-level services.
+
+#### OpenSearch Client
+*(Implementation: `OpenSearchClientConfig`)*
+
+The **OpenSearch Client** component creates and provides the OpenSearch Java client that allows the Test Data Generator to communicate with an OpenSearch cluster. It reads the OpenSearch endpoint from the application configuration, sets up the connection, and exposes the client as a Spring bean so it can be reused by other components, mainly the OpenSearch DAO.
 
 ## Load Generator
 
