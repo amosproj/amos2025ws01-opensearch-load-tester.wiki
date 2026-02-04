@@ -12,6 +12,7 @@ Once launched, you can configure and initiate load tests using the dashboard.
 
 <img width="897" height="910" alt="image" src="https://github.com/user-attachments/assets/907fb529-b375-471f-aafb-b35956a08ef7" />
 
+
 **Configuration Options**
 
 You can customize the following parameters for your load test:
