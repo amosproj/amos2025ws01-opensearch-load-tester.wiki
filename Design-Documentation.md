@@ -6,13 +6,14 @@ The OpenSearch Load Tester consists of three core modules, each running as its o
 - **Load Generator** - Executes the actual load test by sending parallel queries to the target OpenSearch instance.\
   It also collects performance metrics during execution and forwards them to the Metrics Reporter.
 - **Metrics Reporter** - Collects and exposes all test metrics, making them easily accessible for analysis.
+- **UI** - User-friendly configuration and execution of load tests.
 
 All three components, along with the OpenSearch test target, are orchestrated and managed using a single docker-compose
 setup.
 
-<img src="https://github.com/user-attachments/assets/cd5133be-9ed2-4f6f-aabd-4883ce1b4761" alt="runtime_components_with_storage" width="800">
+<img src="https://github.com/user-attachments/assets/fe10450f-00f5-4d8a-b1ea-a21b34fcb601" alt="core_runtime_components" width="800">
 <br>
-<em>Figure: OpenSearch Load Tester runtime architecture</em>
+<em>Figure: OpenSearch Load Tester core runtime components architecture</em>
 
 ---
 
